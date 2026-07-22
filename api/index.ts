@@ -34,16 +34,21 @@ const RP_NAME = 'SimpleWebAuthn iOS Test';
 // Helper to determine RP ID from the request hostname
 function getRPID(req: express.Request): string {
   // e.g. "my-app.vercel.app" or "localhost"
-  return req.hostname;
+  const hostname = req.hostname;
+  if (hostname.endsWith('kids-e-navi.jp')) {
+    // 異なるサブドメイン間でパスキーを共有するために親ドメインを指定
+    return 'app.kids-e-navi.jp';
+  }
+  return hostname;
 }
 
 // Helper to determine expected origin
 function getExpectedOrigin(req: express.Request): string | string[] {
-  const rpID = getRPID(req);
-  if (rpID === 'localhost' || rpID === '127.0.0.1') {
+  const hostname = req.hostname;
+  if (hostname === 'localhost' || hostname === '127.0.0.1') {
     return ['http://localhost:3000', 'http://localhost:3001'];
   }
-  return `https://${rpID}`;
+  return `https://${hostname}`;
 }
 
 // ----------------------------------------------------
@@ -103,7 +108,7 @@ app.post('/api/register/generate', async (req, res) => {
 
 app.post('/api/register/verify', async (req, res) => {
   const { userId, response } = req.body;
-  
+
   const user = users[userId];
   if (!user) {
     return res.status(400).json({ error: 'User not found' });
