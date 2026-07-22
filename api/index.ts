@@ -73,7 +73,7 @@ app.post('/api/register/generate', async (req, res) => {
     const options = await generateRegistrationOptions({
       rpName: RP_NAME,
       rpID,
-      userID: user.id,
+      userID: new Uint8Array(Buffer.from(user.id)),
       userName: user.username,
       // Don't prompt users for their authenticator if they already registered it
       excludeCredentials: user.credentials.map((cred: any) => ({
