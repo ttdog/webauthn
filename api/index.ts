@@ -48,6 +48,14 @@ function getExpectedOrigin(req: express.Request): string | string[] {
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
     return ['http://localhost:3000', 'http://localhost:3001'];
   }
+  if (hostname.endsWith('kids-e-navi.jp')) {
+    // iOSアプリはRP IDとして使われたドメインをOriginとして返すため、
+    // APIのリクエスト先が sub.app であっても、Originは https://app.kids-e-navi.jp になります。
+    return [
+      `https://${hostname}`, 
+      'https://app.kids-e-navi.jp'
+    ];
+  }
   return `https://${hostname}`;
 }
 
